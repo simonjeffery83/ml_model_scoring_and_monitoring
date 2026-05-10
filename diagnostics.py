@@ -9,7 +9,6 @@ import os
 import json
 import pickle
 import subprocess
-import flask
 
 ##################Load config.json and get environment variables
 with open('config.json','r') as f:
@@ -47,13 +46,13 @@ def dataframe_summary():
     df = pd.read_csv(os.path.join(dataset_csv_path, 'finaldata.csv'))
     numeric_df = df.select_dtypes(include=[np.number])
     
-    summary_stats = []
-    for column in numeric_df.columns:
-        summary_stats.append([column, "mean", numeric_df[column].mean()])
-        summary_stats.append([column, "median", numeric_df[column].median()])
-        summary_stats.append([column, "std", numeric_df[column].std()])
+    summary_list = []
+    for col in numeric_df.columns:
+        summary_list.append(numeric_df[col].mean())
+        summary_list.append(numeric_df[col].median())
+        summary_list.append(numeric_df[col].std())
         
-    return summary_stats
+    return summary_list
 
 ##################Function to check for missing data
 def missing_data():
@@ -90,11 +89,11 @@ def outdated_packages_list():
 
 
 if __name__ == '__main__':
-    model_predictions()
-    dataframe_summary()
-    missing_data()
-    execution_time()
-    outdated_packages_list()
+    print("Predictions:", model_predictions())
+    print("Summary Stats:", dataframe_summary())
+    print("Missing Data (%):", missing_data())
+    print("Execution Times:", execution_time())
+    print("Outdated Packages:\n", outdated_packages_list())
 
 
 

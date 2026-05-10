@@ -17,10 +17,15 @@ def merge_multiple_dataframe():
     ingested_files = []
     
     # Define absolute paths
-    abs_input_path = os.path.join(os.getcwd(), input_folder_path)
-    abs_output_path = os.path.join(os.getcwd(), output_folder_path)
+    main_path = os.path.dirname(os.path.abspath(__file__))
+    abs_input_path = os.path.join(main_path, input_folder_path)
+    abs_output_path = os.path.join(main_path, output_folder_path)
 
     # 2. Check for datasets in the input folder
+    if not os.path.exists(abs_input_path):
+        print(f"Error: {abs_input_path} does not exist.")
+        return
+
     filenames = os.listdir(abs_input_path)
 
     for each_filename in filenames:
@@ -44,7 +49,8 @@ def merge_multiple_dataframe():
 
     # 6. Save the record of files
     with open(os.path.join(abs_output_path, 'ingestedfiles.txt'), "w") as f:
-        f.write("\n".join(ingested_files))
+        for file in ingested_files:
+            f.write(file + "\n")
     
     print(f"Success! Ingested {len(ingested_files)} files into {abs_output_path}")
 

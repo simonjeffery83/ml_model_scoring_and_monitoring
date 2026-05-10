@@ -7,7 +7,7 @@ with open('config.json', 'r') as f:
 
 #Specify a URL that resolves to your workspace
 # Specify the URL that resolves to your workspace (Flask default is port 8000 or 5000)
-URL = "http://0.0.0.0:8000"
+URL = "http://127.0.0.1:8000"
 
 
 
@@ -25,7 +25,7 @@ URL = "http://0.0.0.0:8000"
 
 # Note: We pass the test data path as a parameter
 test_data_location = "testdata/testdata.csv"
-response1 = requests.get(f"{URL}/prediction", params={'dataset_path': test_data_location}).text
+response1 = requests.post(f"{URL}/prediction", json={'dataset_path': test_data_location}).text
 
 # 2. Call the /scoring endpoint
 response2 = requests.get(f"{URL}/scoring").text

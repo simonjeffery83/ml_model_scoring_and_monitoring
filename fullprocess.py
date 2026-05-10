@@ -3,7 +3,7 @@
 import training
 import scoring
 import deployment
-import diagnostics
+import ingestion
 import reporting
 import pandas as pd
 import glob
@@ -17,7 +17,6 @@ with open('config.json', 'r') as f:
 
 input_folder_path = config['input_folder_path']
 prod_deployment_path = config['prod_deployment_path']
-output_folder_path = config['output_folder_path']
 
 ##################Check and read new data
 #first, read ingestedfiles.txt
@@ -30,21 +29,22 @@ new_files = [f for f in source_files if os.path.basename(f) not in ingested_file
 
 
 ##################Deciding whether to proceed, part 1
-#if you found new data, you should proceed. otherwise, do end the process here
+#if new data, you should proceed. otherwise, do end the process here
 if not new_files:
     print("No new data found. Process ended.")
     exit()
 
 print(f"New data found: {new_files}. Running ingestion...")
-ingestion.merge_datasets() # Assuming this is your ingestion function
+ingestion.merge_datasets() 
 
 ##################Checking for model drift
 #check whether the score from the deployed model is different from the score from the model that uses the newest ingested data
 with open(os.path.join(prod_deployment_path, 'latestscore.txt'), 'r') as f:
     deployed_score = float(f.read())
 new_score = scoring.score_model()
+
 ##################Deciding whether to proceed, part 2
-#if you found model drift, you should proceed. otherwise, do end the process here
+#if model drift, should proceed. otherwise, do end the process here
 new_score = scoring.score_model()
 if new_score >= deployed_score:
     print(f"No model drift detected (New: {new_score}, Old: {deployed_score}). Process ended.")
@@ -53,7 +53,7 @@ if new_score >= deployed_score:
 print(f"Model drift detected! (New: {new_score} < Old: {deployed_score}). Re-training...")
 
 ##################Re-deployment
-#if you found evidence for model drift, re-run the deployment.py script
+#if evidence for model drift, re-run the deployment.py script
 training.train_model()
 deployment.store_model_into_pickle()
 
@@ -68,7 +68,7 @@ deployment.store_model_into_pickle()
 ################## Diagnostics and reporting
 # Update diagnostics and confusion matrix for the new production model
 reporting.score_model()
-# Note: Ensure app.py is running if diagnostics calls API endpoints
+
 os.system("python apicalls.py")
 
 

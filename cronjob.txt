@@ -1,0 +1,1 @@
+*/10 * * * * cd /path/to/your/project && python fullprocess.py
